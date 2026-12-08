@@ -41,3 +41,6 @@ submission*.csv
 # Reporte y cachés generados por la ejecución local del producto
 app/salidas/reporte_ruta.html
 app/salidas/gfs_cache_*.npz
+
+# Clon local anidado del mismo repositorio
+Proyect-TerraDot/

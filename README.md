@@ -43,7 +43,7 @@ El informe se genera en `app/salidas/reporte_ruta.html`. Para probar sin conexi�
 python app/transporte.py --ruta app/rutas/demo_huaraz_conococha.csv --offline data/test.npz --desde 2024072012 --horas 72
 ```
 
-Las versiones de `requirements.txt` deben fijarse a las que se hayan instalado y probado antes de publicar la entrega.
+`requirements.txt` fija las versiones del entorno `.venv` usado para validar el producto offline. La reproducción completa del notebook debe comprobarse aparte con los archivos oficiales descargados de Kaggle (ver sección 5).
 
 ## 1. Producto: riesgo de hielo en ruta para transporte de carga
 
