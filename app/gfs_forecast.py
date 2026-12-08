@@ -28,7 +28,7 @@ No la uses para bajar más data de entrenamiento ni para la submission de Kaggle
 import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import requests
@@ -125,11 +125,24 @@ def get_gfs_forecast(forecast_hours=48, past_hours=2, start_date=None, end_date=
 
 def make_windows(X, times, k=3):
     """
-    Arma ventanas [t-(k-1), ..., t] como en el starter: (H, k, 17, 13, 4).
-    Las primeras horas repiten la más cercana disponible.
+    Arma ventanas horarias [t-(k-1), ..., t] como en el notebook:
+    (H, k, 17, 13, 4). Si falta una hora previa, repite la muestra actual.
     """
-    idx = np.arange(len(X))
-    win = np.stack([X[np.clip(idx - (k - 1 - j), 0, None)] for j in range(k)], axis=1)
+    X = np.asarray(X)
+    times = np.asarray(times).astype(str)
+    if len(X) != len(times):
+        raise ValueError(f"X y times deben tener la misma longitud; recibidos {len(X)} y {len(times)}.")
+    if k < 1:
+        raise ValueError(f"k debe ser al menos 1; recibido {k}.")
+
+    parsed_times = [datetime.strptime(t, "%Y%m%d%H") for t in times]
+    positions = {t: i for i, t in enumerate(parsed_times)}
+    win = np.empty((len(X), k) + X.shape[1:], dtype=X.dtype)
+    for i, t in enumerate(parsed_times):
+        for j in range(k):
+            lag = k - 1 - j
+            previous = positions.get(t - timedelta(hours=lag), i)
+            win[i, j] = X[previous]
     return win, times
 
 

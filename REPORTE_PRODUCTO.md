@@ -1,5 +1,6 @@
 # Reporte del producto · TerraDot
 
+**Equipo:** Terradot
 **Integrantes:** Herrera Chirinos Ayrton Eduardo, Martinez Colmenares Victor Jeremy, Malaver Cataño Raul Fabrizio
 **Producto:** Se ejecuta en local; instrucciones en [README.md](README.md).
 **Video pitch:** Pendiente de publicación.

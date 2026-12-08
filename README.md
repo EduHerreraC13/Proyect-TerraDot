@@ -4,6 +4,7 @@
 
 Modelo de IA que convierte el pronóstico global del clima (GFS, celdas de ~27 km) en mapas de **3 km** de humedad relativa, temperatura y viento para la Cordillera Blanca (Áncash), y un producto que lo lleva a un usuario concreto.
 
+**Equipo:** Terradot
 **Integrantes:** Herrera Chirinos Ayrton Eduardo, Martinez Colmenares Victor Jeremy, Malaver Cataño Raul Fabrizio
 **Video pitch:** Pendiente de publicación.
 **Reporte del producto:** [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md)
