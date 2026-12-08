@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Downscaling meteorológico · Cordillera Blanca · Hackathon IA PUCP 2026</title>
+<style>
+:root{--bg:#070b18;--card:#0e1530;--bd:#1f2b55;--fg:#e6ecff;--mut:#8d9bc7;--a:#4cc9f0;--b:#8b6cff;--ok:#42d392;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#16225a 0,transparent 60%),var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:auto;padding:22px 16px 60px}h1{font-size:2rem;line-height:1.15;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 4px;color:#fff}.sub{color:var(--mut);margin:0 0 10px}
+.tag{color:var(--a);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}section{margin-top:26px}
+.card{background:linear-gradient(180deg,#111a3d,var(--card));border:1px solid var(--bd);border-radius:14px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:16px}.kpi b{display:block;font-size:1.7rem;color:var(--a)}.kpi span{color:var(--mut);font-size:.85rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}button{font:inherit;color:var(--fg);background:#16204a;border:1px solid var(--bd);border-radius:9px;padding:6px 12px;cursor:pointer}
+button.on{background:linear-gradient(90deg,var(--b),var(--a));border-color:transparent;color:#04101f;font-weight:600}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.maps div{text-align:center}canvas{width:100%;max-width:230px;height:auto;border-radius:8px;border:1px solid var(--bd);image-rendering:auto;cursor:crosshair}
+.lg{height:8px;border-radius:4px;margin:4px auto 0;max-width:230px}.mm{display:flex;justify-content:space-between;max-width:230px;margin:0 auto;font-size:.75rem;color:var(--mut)}
+#info{min-height:3.2em;margin-top:8px;font-size:.9rem;color:var(--fg)}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left}th{color:var(--mut);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.wrap{overflow-x:auto}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}svg{width:100%;height:auto}.bar{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--b),var(--a))}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.note{background:#13204a;border-left:3px solid var(--b);padding:8px 12px;border-radius:6px;color:#c9d4f5;font-size:.88rem}a{color:var(--a)}small,.mut{color:var(--mut)}
+</style></head><body><main>
+<div class="tag">Hackathon IA PUCP 2026 · Modelo de downscaling</div>
+<h1>De 27 km a 3 km: clima de alta resolución<br>para la Cordillera Blanca</h1>
+<p class="sub">Un ensamble de CNN convierte el pronóstico global GFS en mapas de 70×35 celdas de humedad, temperatura y viento. Todos los resultados de esta página son de <b>validación</b> (16–30 jun 2024, modelos entrenados con datos anteriores a esa fecha), salvo el score de Kaggle.</p>
+<div class="kpis" id="kpis"></div>
+
+<section class="card"><h2>Explorador de mapas</h2><p class="sub">Extracto ilustrativo de 4 horas de validación. Pasa el cursor sobre cualquier mapa para leer los valores en esa celda. Misma escala de color para GFS, modelo y WRF.</p>
+<div class="row" id="hbtn"></div><div class="row" id="vbtn"></div><div class="row" id="mbtn"></div>
+<div class="maps"><div><canvas id="c0" width="35" height="70"></canvas><div class="lg" id="l0"></div><div class="mm" id="m0"></div><small>GFS crudo (27 km)</small></div>
+<div><canvas id="c1" width="35" height="70"></canvas><div class="lg" id="l1"></div><div class="mm" id="m1"></div><small id="mt">Modelo (3 km)</small></div>
+<div><canvas id="c2" width="35" height="70"></canvas><div class="lg" id="l2"></div><div class="mm" id="m2"></div><small>WRF real (objetivo)</small></div>
+<div><canvas id="c3" width="35" height="70"></canvas><div class="lg" id="l3"></div><div class="mm" id="m3"></div><small>Error del modelo (modelo − WRF)</small></div></div>
+<div id="info" class="note"></div><p class="mut" id="rm"></p></section>
+
+<section class="grid2"><div class="card"><h2>Métricas por variable</h2><p class="sub">Razón RMSE / RMSE de la climatología: menor es mejor, 1 = igual que la climatología.</p><div class="wrap" id="tmet"></div></div>
+<div class="card"><h2>Heladas: GFS crudo vs modelo</h2><p class="sub">Qué porcentaje de las heladas reales se detecta y qué porcentaje de las alertas acierta.</p><div class="wrap" id="tfr"></div></div></section>
+
+<section class="grid2"><div class="card"><h2>Error de temperatura por altitud</h2><p class="sub">RMSE de T (K). El GFS crudo falla más donde el relieve es más abrupto.</p><svg id="gelev" viewBox="0 0 560 250"></svg></div>
+<div class="card"><h2>Error del viento (V) por hora local</h2><p class="sub">RMSE (m/s) por hora del día en Perú (UTC−5). El viento es la variable más difícil.</p><svg id="ghor" viewBox="0 0 560 250"></svg></div></section>
+
+<section class="grid2"><div class="card"><h2>Curvas de entrenamiento</h2><p class="sub">Score de validación por época (media de 3 semillas).</p><svg id="gcur" viewBox="0 0 560 250"></svg></div>
+<div class="card"><h2>El cambio de estación, la limitación principal</h2><p class="sub">Humedad relativa media por mes. En julio–agosto (test) el GFS sigue secándose, fuera del rango de entrenamiento.</p><svg id="gest" viewBox="0 0 560 250"></svg></div></section>
+
+<section class="grid2"><div class="card"><h2>Evolución del score en Kaggle</h2><p class="sub">Leaderboard <b>público</b>; el privado se revela al cierre.</p><div id="lb"></div></div>
+<div class="card"><h2>Qué probamos (y qué no funcionó)</h2><p class="sub">Score de validación del ensamble de 3 semillas, con bootstrap por días.</p><div class="wrap" id="tarq"></div></div></section>
+
+<section class="card"><h2>Producto: riesgo de hielo en ruta</h2><p>Lleva el modelo a una decisión: a qué hora salir y en qué tramos de la ruta prever hielo, tramo por tramo y hora por hora. <a href="ejemplo_reporte_demo.html">Ver un reporte de ejemplo</a> (datos de test de 2024; la ruta es una línea recta de demostración, no el trazo real de la carretera).</p></section>
+
+<section class="note"><b>Cómo leer estos resultados.</b> El modelo imita al modelo físico WRF, que es una simulación: <b>no se validó contra estaciones meteorológicas reales</b>. El score es el skill score oficial de la competencia (1 − promedio de RMSE/RMSE de la climatología). La validación usa un corte temporal (nunca aleatorio) y solo las horas 00, 03, … 21 UTC como el test. Se muestran únicamente métricas agregadas y un extracto de 4 horas con fines ilustrativos; la data oficial no se redistribuye. Datos y código: <a href="__REPO__">repositorio del equipo</a>.</section>
+</main>
+<script>
+var D=__DATA__;var VN=['RH','T','U','V'],UN=['%','°C','m/s','m/s'],VL=['Humedad relativa','Temperatura','Viento O→E (U)','Viento S→N (V)'];
+function $(i){return document.getElementById(i)}function f(x,d){return Number(x).toFixed(d)}function pc(x){return Math.round(x*100)+' %'}
+var SEQ=[[13,8,48],[38,60,160],[40,160,190],[240,220,90],[220,60,40]],DIV=[[40,90,200],[245,245,250],[210,50,50]];
+function col(S,t){t=Math.max(0,Math.min(1,t));var n=S.length-1,i=Math.min(n-1,Math.floor(t*n)),q=t*n-i,a=S[i],b=S[i+1];return 'rgb('+Math.round(a[0]+(b[0]-a[0])*q)+','+Math.round(a[1]+(b[1]-a[1])*q)+','+Math.round(a[2]+(b[2]-a[2])*q)+')'}
+function grad(S){var s=[],i;for(i=0;i<=10;i++)s.push(col(S,i/10));return 'linear-gradient(90deg,'+s.join(',')+')'}
+var cur={h:0,v:1,m:1};
+function draw(id,arr,lo,hi,S){var c=$(id),x=c.getContext('2d'),r,k;for(r=0;r<70;r++)for(k=0;k<35;k++){x.fillStyle=col(S,(arr[r*35+k]-lo)/(hi-lo||1));x.fillRect(k,69-r,1,1)}}
+function rmse(a,b){var s=0,i;for(i=0;i<a.length;i++)s+=(a[i]-b[i])*(a[i]-b[i]);return Math.sqrt(s/a.length)}
+var S0={};function render(){var P=D.casos[cur.h].v[cur.v],g=P[0],m=P[cur.m],w=P[3],e=[],i,lo=1e9,hi=-1e9,em=0,all=g.concat(m,w);
+ for(i=0;i<all.length;i++){if(all[i]<lo)lo=all[i];if(all[i]>hi)hi=all[i]}for(i=0;i<w.length;i++){e.push(m[i]-w[i]);em=Math.max(em,Math.abs(e[i]))}
+ S0={g:g,m:m,w:w,e:e};draw('c0',g,lo,hi,SEQ);draw('c1',m,lo,hi,SEQ);draw('c2',w,lo,hi,SEQ);draw('c3',e,-em,em,DIV);
+ var u=UN[cur.v],k;for(k=0;k<3;k++){$('l'+k).style.background=grad(SEQ);$('m'+k).innerHTML='<span>'+f(lo,1)+'</span><span>'+u+'</span><span>'+f(hi,1)+'</span>'}
+ $('l3').style.background=grad(DIV);$('m3').innerHTML='<span>'+f(-em,1)+'</span><span>'+u+'</span><span>+'+f(em,1)+'</span>';
+ $('mt').innerHTML=cur.m==1?'Modelo CNN (3 km)':'Modelo ConvLSTM (3 km)';
+ $('rm').innerHTML='RMSE contra el WRF en este mapa ('+VL[cur.v]+', '+u+'): GFS crudo <b>'+f(rmse(g,w),2)+'</b> · modelo <b>'+f(rmse(m,w),2)+'</b>'}
+function btns(id,items,key,off){var h='',i;for(i=0;i<items.length;i++)h+='<button data-i="'+(i+off)+'" class="'+(cur[key]==i+off?'on':'')+'">'+items[i]+'</button>';$(id).innerHTML=h;var b=$(id).getElementsByTagName('button'),j;for(j=0;j<b.length;j++)b[j].onclick=function(){cur[key]=+this.getAttribute('data-i');ui()}}
+function ui(){var hs=[],i;for(i=0;i<D.casos.length;i++)hs.push(D.casos[i].et);btns('hbtn',hs,'h',0);btns('vbtn',VL,'v',0);btns('mbtn',['CNN','ConvLSTM'],'m',1);render()}
+['c0','c1','c2','c3'].forEach(function(id){$(id).onmousemove=function(ev){var r=this.getBoundingClientRect(),c=Math.floor((ev.clientX-r.left)/r.width*35),w=69-Math.floor((ev.clientY-r.top)/r.height*70),i=w*35+c,u=UN[cur.v];if(i<0||i>=2450||!S0.g)return;
+ $('info').innerHTML='Lat '+f(D.lat[w],2)+'°, Lon '+f(D.lon[c],2)+'° · altitud ~'+D.dem[i]+' m &nbsp;|&nbsp; GFS <b>'+f(S0.g[i],1)+'</b> · modelo <b>'+f(S0.m[i],1)+'</b> · WRF <b>'+f(S0.w[i],1)+'</b> '+u+' · error <b>'+f(S0.e[i],1)+'</b>'}});
+function tabla(id,head,rows){var h='<table><tr>',i,j;for(i=0;i<head.length;i++)h+='<th'+(i?' class="n"':'')+'>'+head[i]+'</th>';h+='</tr>';for(i=0;i<rows.length;i++){h+='<tr>';for(j=0;j<rows[i].length;j++)h+='<td'+(j?' class="n"':'')+'>'+rows[i][j]+'</td>';h+='</tr>'}$(id).innerHTML=h+'</table>'}
+var C=['#8d9bc7','#4cc9f0','#ff9f43'];
+function chart(id,cats,series,bars,fmt){var W=560,H=250,L=48,R=12,T=14,Bt=34,mx=-1e9,mn=1e9,i,j,s,v,svg='';for(i=0;i<series.length;i++)for(j=0;j<series[i].y.length;j++){v=series[i].y[j];if(v!==null){mx=Math.max(mx,v);mn=Math.min(mn,v)}}
+ if(bars)mn=0;else{var p=(mx-mn)*.1||1;mn-=p;mx+=p}var X=function(k){return L+(W-L-R)*(bars?(k+.5)/cats.length:(cats.length>1?k/(cats.length-1):.5))},Yy=function(v){return T+(H-T-Bt)*(1-(v-mn)/(mx-mn||1))};
+ for(i=0;i<=4;i++){v=mn+(mx-mn)*i/4;svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Yy(v)+'" y2="'+Yy(v)+'" stroke="#1f2b55"/><text x="'+(L-6)+'" y="'+(Yy(v)+4)+'" text-anchor="end" font-size="11" fill="#8d9bc7">'+f(v,fmt)+'</text>'}
+ var step=Math.ceil(cats.length/12);for(i=0;i<cats.length;i+=step)svg+='<text x="'+X(i)+'" y="'+(H-14)+'" text-anchor="middle" font-size="11" fill="#8d9bc7">'+cats[i]+'</text>';
+ for(s=0;s<series.length;s++){var S=series[s],pts=[];if(bars){var bw=(W-L-R)/cats.length/(series.length+1);for(j=0;j<S.y.length;j++)svg+='<rect x="'+(X(j)-bw*series.length/2+s*bw)+'" y="'+Yy(S.y[j])+'" width="'+(bw-2)+'" height="'+(Yy(mn)-Yy(S.y[j]))+'" fill="'+S.c+'" rx="2"/>'}
+  else{for(j=0;j<S.y.length;j++)if(S.y[j]!==null){pts.push(X(j)+','+Yy(S.y[j]));svg+=S.dots?'<circle cx="'+X(j)+'" cy="'+Yy(S.y[j])+'" r="3" fill="'+S.c+'"/>':''}svg+='<polyline fill="none" stroke="'+S.c+'" stroke-width="2.2" points="'+pts.join(' ')+'"/>'}
+  svg+='<text x="'+(L+8+s*130)+'" y="'+(T+8)+'" font-size="12" fill="'+S.c+'">● '+S.n+'</text>'}$(id).innerHTML=svg}
+(function(){var m=D.met,fr=D.fr,k=$('kpis');
+ k.innerHTML='<div class="card kpi"><b>'+f(D.lb[D.lb.length-1][1],5)+'</b><span>Score público en Kaggle (ensamble de 10 redes). El privado se revela al cierre.</span></div>'+
+ '<div class="card kpi"><b>'+f(m.gfs.rmse[1],2)+' → '+f(m.cnn.rmse[1],2)+' K</b><span>Error de temperatura: GFS crudo → modelo (validación)</span></div>'+
+ '<div class="card kpi"><b>'+pc(fr[0].gfs[0])+' → '+pc(fr[0].cnn[0])+'</b><span>Heladas (T &lt; 0 °C) detectadas: GFS crudo → modelo</span></div>'+
+ '<div class="card kpi"><b>10 redes</b><span>143,956 parámetros cada una (~0.6 MB); entrenadas solo con la data oficial</span></div>';
+ var nm={gfs:'GFS crudo',cnn:'Modelo CNN',cl:'ConvLSTM',solo:'CNN solo hora t'},ks=['gfs','cnn','cl','solo'],rows=[],i,j;
+ for(i=0;i<ks.length;i++){var a=m[ks[i]];rows.push([nm[ks[i]],f(a.ratio[0],2),f(a.ratio[1],2),f(a.ratio[2],2),f(a.ratio[3],2),f(a.propia,4)])}
+ tabla('tmet',['Modelo','RH','T','U','V','Score'],rows);rows=[];
+ for(i=0;i<fr.length;i++)for(j=0;j<3;j++){var q=['gfs','cnn','cl'][j];rows.push([fr[i].umbral+' · '+nm[q],pc(fr[i][q][0]),pc(fr[i][q][1])])}
+ tabla('tfr',['Caso','Detectadas','Alertas acertadas'],rows);
+ var ser=function(o){return [{n:'GFS crudo',c:C[0],y:o.gfs},{n:'CNN',c:C[1],y:o.cnn},{n:'ConvLSTM',c:C[2],y:o.cl}]};
+ chart('gelev',D.elev.b,ser(D.elev),true,2);chart('ghor',D.hor.h,ser(D.hor),false,2);
+ var cs=[],n,x=[];for(n in D.curv){cs.push({n:n==='stack3'?'CNN':(n==='solo_t'?'Solo hora t':'ConvLSTM'),c:n==='stack3'?C[1]:(n==='solo_t'?C[0]:C[2]),y:D.curv[n]})}
+ for(i=0;i<(cs[0]?cs[0].y.length:0);i++)x.push(i+1);chart('gcur',x,cs,false,2);
+ chart('gest',D.est.m,[{n:'WRF (objetivo)',c:C[1],y:D.est.wrf,dots:true},{n:'GFS',c:C[2],y:D.est.gfs,dots:true}],false,0);
+ var h='';for(i=0;i<D.lb.length;i++)h+='<div style="margin:9px 0"><div style="display:flex;justify-content:space-between"><span>'+D.lb[i][0]+'</span><b>'+f(D.lb[i][1],5)+'</b></div><div class="bar" style="width:'+((D.lb[i][1]-.38)/(.48-.38)*100)+'%"></div></div>';$('lb').innerHTML=h+'<small>Las barras empiezan en 0.38 para que se vea la diferencia.</small>';
+ rows=[];for(i=0;i<D.arq.length;i++)rows.push([D.arq[i][0],f(D.arq[i][1],4),D.arq[i][2],D.arq[i][3]]);tabla('tarq',['Variante','Score','Δ','Veredicto'],rows);ui()})();
+</script></body></html>

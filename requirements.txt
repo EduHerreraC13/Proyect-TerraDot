@@ -1,0 +1,8 @@
+# NOTA PARA EL EQUIPO: antes de entregar, reemplaza los ">=" por las versiones exactas con las que corriste
+# los notebooks (el README de la organización lo exige). En tu entorno:  pip freeze | grep -i -E "numpy|pandas|matplotlib|requests|torch|jupyter"
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+requests>=2.31
+torch>=2.1
+jupyter>=1.0

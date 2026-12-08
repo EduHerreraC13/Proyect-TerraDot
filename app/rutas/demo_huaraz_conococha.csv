@@ -1,0 +1,5 @@
+# RUTA DEMO: línea recta entre Huaraz y la zona de Conococha (puna), coordenadas aproximadas. NO es el trazo real de la carretera.
+# Reemplázala por el trazo real (CSV con columnas lat,lon[,nombre] o un archivo .gpx) exportado de OpenStreetMap o Google My Maps.
+lat,lon,nombre
+-9.5277,-77.5278,Huaraz
+-10.1400,-77.2950,Conococha

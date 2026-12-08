@@ -1,0 +1,5 @@
+# RUTA DEMO: línea recta entre Huaraz y Caraz con coordenadas aproximadas. NO es el trazo real de la carretera.
+# Reemplázala por el trazo real (CSV con columnas lat,lon[,nombre] o un archivo .gpx) exportado de OpenStreetMap o Google My Maps.
+lat,lon,nombre
+-9.5277,-77.5278,Huaraz
+-9.0489,-77.8100,Caraz

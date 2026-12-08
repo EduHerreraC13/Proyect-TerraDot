@@ -1,0 +1,43 @@
+# Data de la competencia (se baja de Kaggle, no se sube a GitHub)
+data/*
+!data/README.md
+*.npz
+*.csv
+
+# Caché del GFS y salidas del producto
+gfs_cache.npz
+salidas/*
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Claves y entorno
+.env
+kaggle.json
+
+# Configuración local de Copilot/agentes y del editor
+AGENTS.md
+.github/copilot-instructions.md
+.vscode/
+
+# --- añadido: resultados pesados y archivos que NO deben publicarse ---
+train/resultados/*.npy
+train/resultados/*.pt
+train/exp_resultados/
+train/exp2_resultados/
+models_validar/
+submission*.csv
+*.7z
+*.zip
+
+# --- excepciones: SÍ se publican las rutas de demostración y el reporte de ejemplo ---
+!app/rutas/*.csv
+!app/salidas/ejemplo_reporte_demo.html
+
+# Reporte y cachés generados por la ejecución local del producto
+app/salidas/reporte_ruta.html
+app/salidas/gfs_cache_*.npz
