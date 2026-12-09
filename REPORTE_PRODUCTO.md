@@ -3,7 +3,7 @@
 **Equipo:** Terradot
 **Integrantes:** Herrera Chirinos Ayrton Eduardo, Martinez Colmenares Victor Jeremy, Malaver Cataño Raul Fabrizio
 **Producto:** Se ejecuta en local; instrucciones en [README.md](README.md).
-**Video pitch:** Pendiente de publicación.
+**Video pitch:** [Ver en YouTube](https://www.youtube.com/watch?v=GLo7AMLqEhg).
 
 ---
 

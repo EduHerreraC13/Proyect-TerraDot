@@ -6,7 +6,7 @@ Modelo de IA que convierte el pronóstico global del clima (GFS, celdas de ~27 k
 
 **Equipo:** Terradot
 **Integrantes:** Herrera Chirinos Ayrton Eduardo, Martinez Colmenares Victor Jeremy, Malaver Cataño Raul Fabrizio
-**Video pitch:** Pendiente de publicación.
+**Video pitch:** [Ver en YouTube](https://www.youtube.com/watch?v=GLo7AMLqEhg).
 **Reporte del producto:** [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md)
 
 ## Evaluación rápida del producto
