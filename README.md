@@ -43,7 +43,26 @@ El informe se genera en `app/salidas/reporte_ruta.html`. Para probar sin conexi�
 python app/transporte.py --ruta app/rutas/demo_huaraz_conococha.csv --offline data/test.npz --desde 2024072012 --horas 72
 ```
 
-`requirements.txt` fija las versiones del entorno `.venv` usado para validar el producto offline. La reproducción completa del notebook debe comprobarse aparte con los archivos oficiales descargados de Kaggle (ver sección 5).
+### Prueba del producto con datos actuales
+
+El 8 de diciembre de 2026, a las 16:27 (hora de Perú, UTC−5), se ejecutó el flujo completo con la ruta de demostración Huaraz–Conococha. Se usó `--cache-h 0` para solicitar una descarga nueva a Open-Meteo, y la consola terminó sin errores ni aviso de uso del respaldo en caché:
+
+```powershell
+.\.venv\Scripts\python.exe app\transporte.py `
+  --ruta app\rutas\demo_huaraz_conococha.csv `
+  --horas 72 --cache-h 0 `
+  --salida app\salidas\reporte_ruta_live.html
+```
+
+El reporte generado analiza una ruta aproximada de 73 km en 8 tramos, con 100 % de cobertura. Incluye 72 horas de pronóstico, desde el 8 de diciembre a las 16:00 hasta el 11 de diciembre a las 15:00 (hora de Perú), el semáforo por tramo y hora, los horarios de salida y el perfil de altitud. En esta ejecución el modelo no marcó tramos ALTO; las alertas son estimaciones basadas en temperatura del aire a 2 m y no una detección confirmada de hielo en la carretera.
+
+Evidencia: [consola](app/salidas/Capturas_guardadas/console.png) · [reporte](app/salidas/Capturas_guardadas/reporte_ruta_prueba.png).
+
+La hora indicada corresponde a la generación del reporte; el cliente actual no registra por separado la hora de inicialización o actualización del ciclo GFS de Open-Meteo. Las dos casillas `?` al final de la matriz de salidas indican que no hay suficientes horas de pronóstico para evaluar la llegada a todos los tramos para esas salidas; no representan una alerta ni una detección de datos faltantes en los tramos mostrados.
+
+Esta prueba verifica el funcionamiento técnico de la integración y generación del reporte en esa ejecución. No valida la precisión del pronóstico, no demuestra disponibilidad continua de Open-Meteo y no representa una detección directa de hielo.
+
+`requirements.txt` fija las versiones del entorno `.venv` usado para validar el producto. La reproducción completa del notebook debe comprobarse aparte con los archivos oficiales descargados de Kaggle (ver sección 5).
 
 ## 1. Producto: riesgo de hielo en ruta para transporte de carga
 
