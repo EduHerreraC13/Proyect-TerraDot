@@ -175,6 +175,8 @@ cd train
 jupyter nbconvert --to notebook --execute --inplace submission_notebook.ipynb   # o ábrelo en Jupyter/Kaggle/Colab y ejecuta todo
 ```
 
+**Ejecución comprobada:** el 8 de diciembre de 2026 a las 19:12 (hora de Perú), en CPU y modo `final`, el notebook cargó los 10 pesos existentes y generó `train/submission.csv` con forma `(646800, 5)`. Se verificó que sus columnas e IDs coinciden en el mismo orden con `data/sample_submission.csv`, que no hay valores no finitos, que RH está entre 0 y 100 % y que T permanece en Kelvin. Esta prueba verifica la generación de la submission con los pesos distribuidos; **no** es un reentrenamiento desde cero.
+
 - **Reutilización de pesos:** `models/` ya incluye los pesos finales. Si las estadísticas de la data coinciden, el notebook los **carga en lugar de reentrenar** y termina en segundos con un `submission.csv` idéntico. Para **reproducir el entrenamiento desde cero** define `REENTRENAR=1` (Git Bash/Linux: `REENTRENAR=1 jupyter nbconvert ...`; PowerShell: `$env:REENTRENAR=1`) o borra los `.pt` de `models/`.
 - **Tiempo entrenando:** ~7 min por semilla en CPU (≈ 17 s por época), ~70 min para las 10 redes; mucho menos con GPU.
 - **Semillas fijas, pero no determinismo:** `grid_sample` no es determinista en GPU, así que una reejecución puede diferir levemente del score publicado.
